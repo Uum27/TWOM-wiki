@@ -13744,7 +13744,7 @@
   "catCode": "帽",
   "icon": "costume_icons/Sheep Hood.png",
   "hasIcon": true,
-  "rarity": "一般",
+  "rarity": "高级",
   "level": 8,
   "classes": [
    "warrior",

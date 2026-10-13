@@ -20896,6 +20896,36 @@
                 "ja": "平均",
                 "kr": "평균"
             },
+            "rFixThis": {
+                "cn": "固定这套",
+                "en": "Keep this set",
+                "ja": "このセットを固定",
+                "kr": "이 세트 고정"
+            },
+            "rFixedThis": {
+                "cn": "已固定 · 点击取消",
+                "en": "Saved · tap to undo",
+                "ja": "固定済み・クリックで解除",
+                "kr": "고정됨 · 클릭으로 해제"
+            },
+            "rFixedSet": {
+                "cn": "已固定",
+                "en": "Saved set",
+                "ja": "固定したセット",
+                "kr": "고정된 세트"
+            },
+            "rFixHint": {
+                "cn": "固定的是本轮洗出的整套属性；再洗出新的一套后两套并存，可随时改选另一套",
+                "en": "The whole rolled set is saved; after the next reroll both sets stay side by side and you can switch anytime",
+                "ja": "今回洗い直したセット全体を固定します。次回の洗い直し後は2セット並び、いつでも変更できます",
+                "kr": "이번에 재설정된 전체 세트가 고정됩니다. 다음 재설정 후 두 세트가 나란히 표시되어 언제든 변경 가능"
+            },
+            "rClearHint": {
+                "cn": "清零当前消耗方式的累计数量，并清空当前洗出的属性与已固定的整套（强化模拟不受影响）",
+                "en": "Zero the current material counter and clear the current roll and saved set (enhancement sim unaffected)",
+                "ja": "現在の消費方式の累計数をゼロにし、現在洗出した属性と固定したセットをクリアします（強化シミュレーションには影響しません）",
+                "kr": "현재 소모 방식의 누적량을 초기화하고 현재 재설정된 속성과 고정된 세트를 비웁니다 (강화 시뮬레이션에 영향 없음)"
+            },
             "repairBtn": {
                 "cn": "修理",
                 "en": "Repair",

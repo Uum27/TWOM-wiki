@@ -572,6 +572,21 @@ color:#5A7799;font-size:11px;line-height:15px;white-space:nowrap}
 .sim-after b{display:block;font-size:12px;color:#8A6412;margin-bottom:5px;font-weight:500}
 .sim-after span{display:inline-block;margin:0 10px 3px 0;font-size:12px;color:#3D4E68}
 .sim-after span i{font-style:normal;color:#94A6BE;margin-right:3px}
+/* ⚠ 固定整套（用户 2026-10-13）：金框 = 已固定的那套；标题行 flex：标题左、按钮右。
+   固定的单位是"本轮洗出的整套"（3 槽固定整套 3 条、2 槽 2 条、1 槽 1 条），不是单条。 */
+.sim-after.fixed{background:#FFF6E2;border-color:#E0BE72}
+.sim-after.fixed span{color:#633806}
+.sim-after.fixed span i{color:#A8842F}
+.sim-afthead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.sim-afthead b{font-size:12px;color:#8A6412;font-weight:500;white-space:nowrap;margin-bottom:0}
+.sim-after.fixed .sim-afthead b{color:#633806}
+.sim-fixset-btn{flex:0 0 auto;font-size:11px;padding:3px 9px;border:1px solid #94A6BE;border-radius:8px;
+  background:#fff;color:#3D4E68;cursor:pointer;white-space:nowrap}
+.sim-fixset-btn.on{border-color:#E0BE72;color:#854F0B}
+/* 重置区清零按钮（用户 2026-10-13）：小号 ghost，紧跟累计消耗文本。
+   ⚠ 选择器必须写 .sim-btn.sim-rst-clear（0,2,0）——否则 400px media query 里的 .sim-btn
+   （源序更靠后）会把字号/内边距盖回 12px/6px 11px。 */
+.sim-btn.sim-rst-clear{font-size:11px;padding:4px 10px}
 .sim-hist{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:11px}
 .sim-hist-k{width:58px;text-align:right;color:#3D4E68;font-weight:500;flex:0 0 auto}
 .sim-hist-w{flex:1;height:12px;background:#EDF1F6;border-radius:6px;overflow:hidden}
@@ -2159,14 +2174,14 @@ loadMyJson();
        旧实现是全局 on/off，开着就一直生效 —— 与实际「只在特定等级用一张」不符。 */
     protAt: {},          /* { '8': 2 } = 目标 +8 预留 2 张；键=目标等级，值=剩余张数 */
     enh: null,
-    rWay: "book", rBooks: 0, rStones: 0, rTimes: 0, rCounts: null, rLast: null
+    rWay: "book", rBooks: 0, rStones: 0, rTimes: 0, rCounts: null, rLast: null, rFix: null
   };
 
   var T = {
-    cn: {open:"装备模拟器",tabW:"武器",tabA:"防具",secE:"强化模拟",secR:"重置模拟",
+    cn: {open:"装备模拟器",tabW:"武器",tabA:"防具",secE:"强化模拟",secR:"重置（洗属性）",
       pick:"请选择装备…",from:"起始",to:"目标",fails:"已失败",
       swDbl:"双倍活动",swHoly:"圣水",swProt:"保护卷",
-      quick:"一键强化",once:"强化 1 次",batch:"强化模拟",clear:"清零",runs:"次数",runsHint:"次数 = 强化模拟重复跑几遍强化（1~10000 遍），下方结果取各遍平均值。",
+      quick:"一键强化",once:"强化 1 次",batch:"强化模拟",clear:"清零",runs:"次数",runsHint:"次数 = 强化模拟重复跑几遍强化（1~5000 遍），留空按 1 次算，下方结果取各遍平均值。",
       kScroll:"卷轴",kOk:"成功",kFail:"失败",kStone:"起源石",kHoly:"圣水",kRepair:"维修",
       cTarget:"目标",cBase:"基础",cBless:"成功率",cCount:"次数",
       notReach:"未达标",guardHit:"超出计算上限（%s 次）仍未到达目标 +%s",
@@ -2177,17 +2192,20 @@ loadMyJson();
       ok:"成功",fail:"失败",
       bonusAt:"强化后数值",finalAtk:"",atkFinal:"攻击力",atkFrom:"原",atkAdd:"加成",bvOnly:"强化加成",nowRate:"当前成功率",stkN2:"叠%s次",
       defAt:"防御力 %s → %s (+%s)",precAt:"精准 %s → %s (+%s)",
-      way:"消耗方式",book:"重置的古书",stone:"起源石",used:"累计",
-      rOnce:"重置 1 次",rBatch:"批量",rAfter:"重置后属性",rAvg:"平均",repairBtn:"修理",repairIdle:"装备未损坏，无需修理",repairCost:"−%s石",brokenNote:"装备已损坏，修理后才能继续强化",
-      noReset:"该装备暂无官方重置概率数据",noEquip:"请先在上方选择装备",
+      way:"消耗方式",book:"重置的古书",stone:"起源石",used:"已消耗",
+      rOnce:"洗一次属性",rBatch:"批量洗属性",rAfter:"洗出的新属性",rAvg:"平均",repairBtn:"修理",repairIdle:"装备未损坏，无需修理",repairCost:"−%s石",brokenNote:"装备已损坏，修理后才能继续强化",
+      noReset:"该装备暂无官方洗属性概率数据",noEquip:"请先在上方选择装备",
+      rFixThis:"固定这套",rFixedThis:"已固定 · 点击取消",rFixedSet:"已固定",
+      rFixHint:"固定的是本轮洗出的整套属性；再洗出新的一套后两套并存，可随时改选另一套",
+      rClearHint:"清零当前消耗方式的累计数量，并清空当前洗出的属性与已固定的整套（强化模拟不受影响）",
       keepProt:"保护卷维持",holyUsed:"圣水-1",stkN:"(基础%s +额外%s)",broken:"损坏→0",needRepair:"需修理",kBroken:"损坏",
       repairBack:"维修 −%s石　修回 +%s",reach:"达成目标",
       theory:"理论",actual:"实测",expect:"期望值",hitRate:"达标率",
       scrollAuto:"",scrollSuffix:"卷",close:"关闭",tbd:"待补充"},
-    en: {open:"Simulator",tabW:"Weapon",tabA:"Armor",secE:"Enhancement",secR:"Reset",
+    en: {open:"Simulator",tabW:"Weapon",tabA:"Armor",secE:"Enhancement",secR:"Reset (reroll stats)",
       pick:"Select equipment…",from:"From",to:"To",fails:"Fails",
       swDbl:"Rate boost",swHoly:"Holy water",swProt:"Protection",
-      quick:"Quick",once:"Try once",batch:"Enhance sim",clear:"Clear",runs:"Runs",runsHint:"Runs = how many times the enhance simulation repeats (1-10000); results are averaged.",
+      quick:"Quick",once:"Try once",batch:"Enhance sim",clear:"Clear",runs:"Runs",runsHint:"Runs = how many times the enhance simulation repeats (1-5000); blank = 1; results are averaged.",
       kScroll:"Scrolls",kOk:"Success",kFail:"Fails",kStone:"Stones",kHoly:"Holy",kRepair:"Repair",
       cTarget:"Target",cBase:"Base",cBless:"Rate",cCount:"Count",
       notReach:"NOT REACHED",guardHit:"Hit the compute cap (%s tries) without reaching +%s",
@@ -2199,16 +2217,19 @@ loadMyJson();
       bonusAt:"Value after",finalAtk:"",atkFinal:"ATK",atkFrom:"base",atkAdd:"bonus",bvOnly:"Enhance bonus",nowRate:"Current rate",stkN2:"+%s",
       defAt:"DEF %s → %s (+%s)",precAt:"Precision %s → %s (+%s)",
       way:"Cost",book:"Reset Book",stone:"Gemstone",used:"Used",
-      rOnce:"Reset once",rBatch:"Batch",rAfter:"Result after reset",rAvg:"Average",repairBtn:"Repair",repairIdle:"Not broken — nothing to repair",repairCost:"−%s stones",brokenNote:"Broken — repair to continue",
-      noReset:"No official reset data for this item",noEquip:"Select an item first",
+      rOnce:"Reroll once",rBatch:"Reroll batch",rAfter:"New stats after reroll",rAvg:"Average",repairBtn:"Repair",repairIdle:"Not broken — nothing to repair",repairCost:"−%s stones",brokenNote:"Broken — repair to continue",
+      noReset:"No official reroll data for this item",noEquip:"Select an item first",
+      rFixThis:"Keep this set",rFixedThis:"Saved · tap to undo",rFixedSet:"Saved set",
+      rFixHint:"The whole rolled set is saved; after the next reroll both sets stay side by side and you can switch anytime",
+      rClearHint:"Zero the current material counter and clear the current roll and saved set (enhancement sim unaffected)",
       keepProt:"Protected",holyUsed:"Holy -1",stkN:"(base %s +%s)",broken:"Broken→0",needRepair:"needs repair",kBroken:"Broken",
       repairBack:"Repair −%s stones　back to +%s",reach:"Reached",
       theory:"Theory",actual:"Actual",expect:"Expected",hitRate:"Hit rate",
       scrollAuto:"Scroll",scrollSuffix:"",close:"Close",tbd:"TBD"},
-    ja: {open:"シミュレーター",tabW:"武器",tabA:"防具",secE:"強化",secR:"リセット",
+    ja: {open:"シミュレーター",tabW:"武器",tabA:"防具",secE:"強化",secR:"リセット（属性洗い）",
       pick:"装備を選択…",from:"開始",to:"目標",fails:"失敗数",
       swDbl:"確率UP",swHoly:"聖水",swProt:"保護巻物",
-      quick:"一括強化",once:"1回強化",batch:"強化シミュ",clear:"クリア",runs:"回数",runsHint:"回数 = 強化シミュレーションを繰り返す回数（1〜10000）。結果は各回の平均値。",
+      quick:"一括強化",once:"1回強化",batch:"強化シミュ",clear:"クリア",runs:"回数",runsHint:"回数 = 強化シミュレーションを繰り返す回数（1〜5000）。空欄は1回、結果は各回の平均値。",
       kScroll:"巻物",kOk:"成功",kFail:"失敗",kStone:"起源石",kHoly:"聖水",kRepair:"修理",
       cTarget:"目標",cBase:"基礎",cBless:"成功率",cCount:"回数",
       notReach:"未到達",guardHit:"計算上限（%s 回）に達しても目標 +%s に到達せず",
@@ -2219,17 +2240,20 @@ loadMyJson();
       ok:"成功",fail:"失敗",
       bonusAt:"強化後の数値",finalAtk:"",atkFinal:"攻撃力",atkFrom:"元",atkAdd:"ボーナス",bvOnly:"強化ボーナス",nowRate:"現在成功率",stkN2:"+%s",
       defAt:"防御力 %s → %s (+%s)",precAt:"精度 %s → %s (+%s)",
-      way:"消費",book:"リセットの古書",stone:"起源石",used:"累計",
-      rOnce:"1回リセット",rBatch:"一括",rAfter:"リセット後の属性",rAvg:"平均",repairBtn:"修理",repairIdle:"破損していないため修理不要",repairCost:"−%s石",brokenNote:"破損状態。修理が必要",
-      noReset:"公式リセット確率データがありません",noEquip:"先に装備を選択してください",
+      way:"消費",book:"リセットの古書",stone:"起源石",used:"消費済み",
+      rOnce:"属性を1回洗い",rBatch:"属性をまとめて洗い",rAfter:"洗い直し後の属性",rAvg:"平均",repairBtn:"修理",repairIdle:"破損していないため修理不要",repairCost:"−%s石",brokenNote:"破損状態。修理が必要",
+      noReset:"この装備に属性洗いの公式データがありません",noEquip:"先に装備を選択してください",
+      rFixThis:"このセットを固定",rFixedThis:"固定済み・クリックで解除",rFixedSet:"固定したセット",
+      rFixHint:"今回洗い直したセット全体を固定します。次回の洗い直し後は2セット並び、いつでも変更できます",
+      rClearHint:"現在の消費方式の累計数をゼロにし、現在洗出した属性と固定したセットをクリアします（強化シミュレーションには影響しません）",
       keepProt:"保護維持",holyUsed:"聖水-1",stkN:"(基本%s +追加%s)",broken:"破損→0",needRepair:"修理が必要",kBroken:"破損",
       repairBack:"修理 −%s石　+%sに戻る",reach:"達成",
       theory:"理論",actual:"実測",expect:"期待値",hitRate:"達成率",
       scrollAuto:"巻物",scrollSuffix:"",close:"閉じる",tbd:"未定"},
-    kr: {open:"시뮬레이터",tabW:"무기",tabA:"방어구",secE:"강화",secR:"초기화",
+    kr: {open:"시뮬레이터",tabW:"무기",tabA:"방어구",secE:"강화",secR:"초기화 (속성 재설정)",
       pick:"장비를 선택…",from:"시작",to:"목표",fails:"실패",
       swDbl:"확률 증가",swHoly:"성수",swProt:"보호 두루마리",
-      quick:"일괄 강화",once:"1회 강화",batch:"강화 시뮬",clear:"초기화",runs:"횟수",runsHint:"횟수 = 강화 시뮬레이션 반복 횟수(1~10000). 결과는 각 회차의 평균값.",
+      quick:"일괄 강화",once:"1회 강화",batch:"강화 시뮬",clear:"초기화",runs:"횟수",runsHint:"횟수 = 강화 시뮬레이션 반복 횟수(1~5000). 비우면 1회, 결과는 각 회차 평균값.",
       kScroll:"두루마리",kOk:"성공",kFail:"실패",kStone:"기원석",kHoly:"성수",kRepair:"수리",
       cTarget:"목표",cBase:"기본",cBless:"성공률",cCount:"횟수",
       notReach:"미도달",guardHit:"계산 한도(%s회)에 도달했으나 목표 +%s에 도달하지 못함",
@@ -2240,9 +2264,12 @@ loadMyJson();
       ok:"성공",fail:"실패",
       bonusAt:"강화 후 수치",finalAtk:"",atkFinal:"공격력",atkFrom:"기본",atkAdd:"보너스",bvOnly:"강화 보너스",nowRate:"현재 성공률",stkN2:"+%s",
       defAt:"방어력 %s → %s (+%s)",precAt:"정밀도 %s → %s (+%s)",
-      way:"소비",book:"초기화 고서",stone:"기원석",used:"누적",
-      rOnce:"1회 초기화",rBatch:"일괄",rAfter:"초기화 후 속성",rAvg:"평균",repairBtn:"수리",repairIdle:"파손되지 않아 수리 불필요",repairCost:"−%s석",brokenNote:"파손 상태 — 수리 후 계속 가능",
-      noReset:"공식 초기화 확률 데이터가 없습니다",noEquip:"먼저 장비를 선택하세요",
+      way:"소비",book:"초기화 고서",stone:"기원석",used:"사용함",
+      rOnce:"속성 1회 재설정",rBatch:"속성 일괄 재설정",rAfter:"재설정 후 속성",rAvg:"평균",repairBtn:"수리",repairIdle:"파손되지 않아 수리 불필요",repairCost:"−%s석",brokenNote:"파손 상태 — 수리 후 계속 가능",
+      noReset:"이 장비는 속성 재설정 공식 데이터가 없습니다",noEquip:"먼저 장비를 선택하세요",
+      rFixThis:"이 세트 고정",rFixedThis:"고정됨 · 클릭으로 해제",rFixedSet:"고정된 세트",
+      rFixHint:"이번에 재설정된 전체 세트가 고정됩니다. 다음 재설정 후 두 세트가 나란히 표시되어 언제든 변경 가능",
+      rClearHint:"현재 소모 방식의 누적량을 초기화하고 현재 재설정된 속성과 고정된 세트를 비웁니다 (강화 시뮬레이션에 영향 없음)",
       keepProt:"보호 유지",holyUsed:"성수-1",stkN:"(기본 %s +추가 %s)",broken:"파손→0",needRepair:"수리 필요",kBroken:"파손",
       repairBack:"수리 −%s석　+%s로 복구",reach:"달성",
       theory:"이론",actual:"실측",expect:"기대값",hitRate:"달성률",
@@ -2999,12 +3026,22 @@ loadMyJson();
       h += '<div class="sim-btns">' +
         '<button class="sim-btn amber" onclick="simResetOnce()">' + esc(tx("rOnce")) + '</button>' +
         '<span style="font-size:13px;color:#8A6412;font-weight:500">' + esc(tx("used")) + ' ' +
-        esc(S.rWay==="book"?tx("book"):tx("stone")) + ' ×' + (S.rWay==="book"?S.rBooks:S.rStones) + '</span></div>';
-      /* 重置后属性：单次显示本次结果，批量显示 N 次平均 */
-      var rshow = null, rlab = tx("rAfter");
+        esc(S.rWay==="book"?tx("book"):tx("stone")) + ' ×' + (S.rWay==="book"?S.rBooks:S.rStones) + '</span>' +
+        /* 清零（用户 2026-10-13）：用什么消耗就清哪个计数 + 重置区全清（当前结果与已固定整套）；
+           另一种材料的计数、强化区、消耗方式选择不动。 */
+        '<button class="sim-btn ghost sim-rst-clear" onclick="simResetClear()" title="' + esc(tx("rClearHint")) + '">' +
+        esc(tx("clear")) + '</button></div>';
+      /* 重置后属性：单次显示本次结果，批量显示 N 次平均。
+         ⚠ 固定整套（用户 2026-10-13）：S.rFix = 某一轮洗出的整套深拷贝；固定的单位是"整套"
+         （这件装备洗出几条就固定几条），不是单条。界面最多两块并存：
+           块① = 本轮洗出：未固定态带「固定这套」按钮；若正是已固定那套则合并为金框 + 取消按钮；
+           块② = 已固定那套：仅当与块①不是同一套时单独渲染（金框 + 取消按钮）。
+         批量平均视图没有"整套"可固定，不放固定按钮。 */
+      var rshow = null, rlab = tx("rAfter"), isAvg = false;
       if(S.rLast && S.rLast.length){
         rshow = S.rLast.map(function(r){ return {name:r.name, val:r.val}; });
       } else if(S.rTimes && S.rSum){
+        isAvg = true;
         rshow = [];
         for(var ks in S.rSum){
           var nm = ks;
@@ -3013,9 +3050,23 @@ loadMyJson();
         }
         rlab = tx("rAvg") + " · " + S.rTimes;
       }
+      /* 本轮正是已固定那套 → 合并为一块（金框 + 取消态），避免同一套显示两次 */
+      var fixSame = !!S.rFix && !isAvg && sameSet(S.rFix, S.rLast);
       if(rshow && rshow.length){
-        h += '<div class="sim-after"><b>' + esc(rlab) + '</b>' +
+        var btn1 = fixSame
+          ? '<button class="sim-fixset-btn on" onclick="simFixSet(\'fix\')" title="' + esc(tx("rFixHint")) + '">' + esc(tx("rFixedThis")) + '</button>'
+          : (isAvg ? '' : '<button class="sim-fixset-btn" onclick="simFixSet(\'cur\')" title="' + esc(tx("rFixHint")) + '">' + esc(tx("rFixThis")) + '</button>');
+        h += '<div class="sim-after' + (fixSame ? ' fixed' : '') + '"><div class="sim-afthead"><b>' +
+             esc(fixSame ? tx("rFixedSet") : rlab) + '</b>' + btn1 + '</div>' +
              rshow.map(function(r){ return '<span><i>' + esc(r.name) + '</i>+' + esc(r.val) + '</span>'; }).join('') +
+             '</div>';
+      }
+      /* 块②：已固定那套（与块①不是同一套时才单独渲染；含"只有固定、没有本轮结果"的场景） */
+      if(S.rFix && S.rFix.length && !fixSame){
+        h += '<div class="sim-after fixed"><div class="sim-afthead"><b>' + esc(tx("rFixedSet")) + '</b>' +
+             '<button class="sim-fixset-btn on" onclick="simFixSet(\'fix\')" title="' + esc(tx("rFixHint")) + '">' +
+             esc(tx("rFixedThis")) + '</button></div>' +
+             S.rFix.map(function(r){ return '<span><i>' + esc(r.name) + '</i>+' + esc(r.val) + '</span>'; }).join('') +
              '</div>';
       }
     }
@@ -3059,7 +3110,9 @@ loadMyJson();
     /* ⚠ 保护卷可用等级随类别变（武器 +8/+9、防具 +6/+7），切类别必须清空预留 */
     S.protAt = {};
     S.enh = null; simDropAgg();
-    S.rCounts = null; S.rTimes = 0; S.rBooks = 0; S.rStones = 0;
+    /* ⚠ 重置区状态一并清（2026-10-13）：切类别后 rLast/rFix 留着会串到另一件装备上 */
+    S.rCounts = null; S.rTimes = 0; S.rSum = null; S.rLast = null; S.rFix = null;
+    S.rBooks = 0; S.rStones = 0;
     simChrome(); render();
   };
   window.simPick = function(name){
@@ -3072,7 +3125,9 @@ loadMyJson();
     /* ⚠ 换装备 -> 保护卷预留清零（那是给上一件装备备的） */
     S.protAt = {};
     S.enh = null; simDropAgg();
-    S.rCounts = null; S.rTimes = 0; S.rBooks = 0; S.rStones = 0;
+    /* ⚠ 重置区状态一并清（2026-10-13）：换装备后 rLast/rFix 留着会串装备（两套并存时尤其明显） */
+    S.rCounts = null; S.rTimes = 0; S.rSum = null; S.rLast = null; S.rFix = null;
+    S.rBooks = 0; S.rStones = 0;
     render();
   };
   /* 移到 body 下并按按钮位置定位（fixed），避免被滚动容器裁剪 */
@@ -3186,7 +3241,8 @@ loadMyJson();
   };
   window.simClear = function(){
     S.enh = null; simDropAgg();
-    S.rCounts = null; S.rTimes = 0; S.rBooks = 0; S.rStones = 0; S.stack = 0; render();
+    S.rCounts = null; S.rTimes = 0; S.rSum = null; S.rLast = null; S.rFix = null;
+    S.rBooks = 0; S.rStones = 0; S.stack = 0; render();
   };
   /* 调试/验收钩子：直接读模拟器内部状态（S/ENH 在闭包里，外部拿不到）。
      ⚠ 真机验收必须用这个读**内部数值**，别去抓渲染后的 DOM —— render() 会整体重建
@@ -3195,6 +3251,10 @@ loadMyJson();
     var e = S.enh;
     return { cat:S.cat, from:S.from, to:S.to, stack:S.stack, runs:S.runs,
              protAt:S.protAt, holy:S.holy, dbl:S.dbl,
+             /* 重置区状态（2026-10-13 固定整套 + 清零验收用）。
+                ⚠ rLast/rFix 是内部对象引用，会被后续操作改写 —— 测试侧必须 JSON 深拷贝后再断言。 */
+             rWay:S.rWay, rBooks:S.rBooks, rStones:S.rStones, rTimes:S.rTimes,
+             rLast: S.rLast, rFix: S.rFix,
              /* ⚠ 批量聚合结果（各遍平均值），与 enh 分开存放 */
              agg: S.agg ? {cur:S.agg.cur, target:S.agg.target, reached:S.agg.reached, guardHit:S.agg.guardHit,
                             scrolls:S.agg.scrolls, ok:S.agg.ok, fail:S.agg.fail,
@@ -3405,6 +3465,43 @@ loadMyJson();
     render();
   };
   window.simWay = function(w){ S.rWay = w; render(); };
+  /* 两套属性是否完全相同（逐条 key+val 全等）——用于"本轮正是已固定那套"时合并为一块显示。
+     ⚠ 与顺序无关：先按 key 排序再比，避免同两条不同顺序被误判为不同套。
+     ⚠ val 统一转字符串比较：resetRoll 的 val 可能是数字也可能是字符串。 */
+  function sameSet(a, b){
+    if(!a || !b || !a.length || !b.length) return false;
+    if(a.length !== b.length) return false;
+    var ka = a.slice().sort(function(x,y){ return x.key < y.key ? -1 : (x.key > y.key ? 1 : 0); });
+    var kb = b.slice().sort(function(x,y){ return x.key < y.key ? -1 : (x.key > y.key ? 1 : 0); });
+    for(var i=0;i<ka.length;i++){
+      if(ka[i].key !== kb[i].key) return false;
+      if(String(ka[i].val) !== String(kb[i].val)) return false;
+    }
+    return true;
+  }
+  /* 固定整套（用户 2026-10-13）：固定的单位是"本轮洗出来的整套"，不是单条。
+     src="cur" → 把本轮这套深拷贝进 S.rFix（点「固定这套」）；
+     src="fix" → S.rFix = null（点「已固定 · 点击取消」）。
+     ⚠⚠ 必须挂 window：渲染用内联 onclick 调它，漏挂 = ReferenceError，
+     而且桩测试（直调）全绿、真机才炸——这是本仓库反复踩过的坑。 */
+  window.simFixSet = function(src){
+    if(src === "cur"){
+      if(!S.rLast || !S.rLast.length) return;
+      S.rFix = S.rLast.map(function(r){ return {key:r.key, name:r.name, val:r.val}; });
+    } else {
+      S.rFix = null;
+    }
+    render();
+  };
+  /* 重置区清零（用户 2026-10-13，语义定版）：
+     - 用什么消耗就清哪个：当前 rWay=book 只清 rBooks，=stone 只清 rStones，另一种材料的计数不动；
+     - 重置区其余状态全清：当前洗出的结果（rLast、批量平均 rTimes/rSum/rCounts）和已固定的整套（rFix）。
+     ⚠ 强化区（S.enh/S.agg/S.stack）与 rWay 本身一律不动；同样必须挂 window。 */
+  window.simResetClear = function(){
+    if(S.rWay === "book") S.rBooks = 0; else S.rStones = 0;
+    S.rLast = null; S.rTimes = 0; S.rSum = null; S.rCounts = null; S.rOne = 0; S.rFix = null;
+    render();
+  };
   window.simResetOnce = function(){
     if(!S.item) return;
     var rd = resetData(S.item); if(!rd) return;
