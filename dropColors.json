@@ -2646,5 +2646,14 @@
     "ja": "不屈",
     "color": "#39acf4",
     "type": "equip"
+  },
+  {
+    "en": "Upsurge 2",
+    "cn": "激昂2",
+    "kr": "격양2",
+    "ja": "激昂2",
+    "color": "#ff9329",
+    "type": "skill"
   }
 ]
+

@@ -6790,6 +6790,18 @@
             "en": "Woopa-Roopa's Staff",
             "kr": "족장의지팡이",
             "ja": "族長の杖"
+        },
+        "Upsurge 2": {
+            "cn": "激昂2",
+            "en": "Upsurge 2",
+            "kr": "격양2",
+            "ja": "激昂2"
+        },
+        "Upsurge 1": {
+            "cn": "激昂1",
+            "en": "Upsurge 1",
+            "kr": "격양1",
+            "ja": "激昂1"
         }
     },
     "revive": {

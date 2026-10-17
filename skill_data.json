@@ -4068,8 +4068,18 @@
    }
   },
   "notes": {},
-  "books": {},
-  "extraSources": {}
+  "books": {
+   "1": "Upsurge 1",
+   "2": "Upsurge 2"
+  },
+  "extraSources": {
+   "1": {
+    "cn": "主城 阅读家哈尔处购买",
+    "en": "Buy from 阅读家哈尔 at 主城",
+    "ja": "メインシティの読書家ハルから購入",
+    "kr": "메인시티의 독서가 할에게서 구매"
+   }
+  }
  },
  "Air-Rending Kick": {
   "cn": "破空脚",
